@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101713">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IlmTrack">
+<link rel="manifest" href="manifest.webmanifest">
+<title>My Reading Library</title>
+<style>
+:root{color-scheme:dark;--bg:#101713;--panel:#19231d;--panel2:#202c25;--line:#2c3a31;--muted:#a4b3a8;--text:#f2f6f2;--green:#42c477;--green2:#1f8d50;--danger:#ef7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));}
+main{max-width:720px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;margin:22px 0 18px}.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}.title{font-size:27px;font-weight:750;margin:4px 0}.pill{border:1px solid #356b4a;color:#8de0ac;background:#173322;border-radius:30px;padding:7px 11px;font-size:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}.stat,.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px}.number{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums}.muted{color:var(--muted);font-size:13px}.section{font-size:17px;font-weight:700;margin:22px 0 11px}.book{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 10px;color:var(--text);cursor:pointer}.book.selected{border-color:var(--green);box-shadow:0 0 0 1px #287849 inset}.booktop,.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.bookname{font-weight:700;font-size:16px}.tag{font-size:11px;border-radius:20px;padding:5px 8px;background:#26352c;color:#b9c9bd}.tag.done{background:#173b27;color:#8de0ac}.bar{height:8px;border-radius:20px;background:#303b34;overflow:hidden;margin:11px 0 8px}.fill{height:100%;background:var(--green);border-radius:20px;width:0}.progressline{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.panel{margin-top:15px}.panel h2{font-size:16px;margin:0 0 5px}.field{display:block;margin:12px 0}.field span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}input{width:100%;padding:13px 12px;border:1px solid var(--line);border-radius:11px;background:#111a14;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--green)}button.action{border:0;border-radius:12px;padding:13px 15px;background:var(--green);color:#082011;font-weight:750;font-size:15px;width:100%;cursor:pointer;margin-top:8px}button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}button.small{width:auto;padding:8px 10px;font-size:12px;margin:0}.row{display:flex;gap:8px}.row>*{flex:1}.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.toolbar button{flex:1;min-width:105px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e8fff0;color:#12351f;padding:11px 16px;border-radius:30px;font-size:13px;font-weight:650;box-shadow:0 5px 25px #0008;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}.empty{color:var(--muted);font-size:13px;padding:14px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+</style>
+</head>
+<body>
+<main>
+ <header class="top"><div><div class="eyebrow">Your personal library</div><div class="title">My Reading Library</div></div><div class="pill">● Offline-ready</div></header>
+ <section class="stats">
+  <div class="stat"><div class="number" id="bookCount">1</div><div class="muted">Total books</div></div>
+  <div class="stat"><div class="number" id="totalRead">0</div><div class="muted">Pages read</div></div>
+ </section>
+ <div class="section">Your books</div>
+ <section id="books"></section>
+ <section class="panel" id="updatePanel">
+  <h2>Update reading progress</h2><div class="muted" id="selectedName">Select a book</div>
+  <label class="field"><span>How many pages did you read today?</span><input id="pagesToday" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter pages read"></label>
+  <button class="action" id="addPages">Add pages to my progress</button>
+  <div class="hint" id="currentTotal">Current total: 0 pages</div>
+ </section>
+ <section class="panel">
+  <h2>Add another book</h2>
+  <label class="field"><span>Book name</span><input id="bookName" placeholder="Enter book title"></label>
+  <div class="row">
+   <label class="field"><span>Total pages</span><input id="bookTotal" type="number" min="1" inputmode="numeric" value="500"></label>
+   <label class="field"><span>Daily target</span><input id="bookTarget" type="number" min="1" inputmode="numeric" value="20"></label>
+  </div>
+  <button class="action secondary" id="addBook">＋ Add book</button>
+ </section>
+ <section class="panel">
+  <div class="between"><h2>Selected book settings</h2><button class="action secondary small" id="deleteBook">Delete</button></div>
+  <label class="field"><span>Change daily target</span><input id="editTarget" type="number" min="1" inputmode="numeric"></label>
+  <button class="action secondary" id="saveTarget">Save daily target</button>
+  <div class="hint">Your reading progress is saved automatically on this device. Export a backup regularly so you can restore it if you change devices or clear browser data.</div>
+ </section>
+ <div class="toolbar">
+  <button class="action secondary" id="exportBtn">Export backup</button>
+  <button class="action secondary" id="importBtn">Import backup</button>
+  <input id="importFile" class="hidden" type="file" accept="application/json">
+ </div>
+ <p class="hint">IlmTrack · Your books stay on this device. For offline use, open the hosted app once while online, then add it to your Home Screen.</p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const DB_NAME='IlmTrackDB', STORE='books';
+let db, books=[], selectedId=null;
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900)}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function allBooks(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+function saveBook(book){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).put(book);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+function removeBook(id){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ $('bookCount').textContent=books.length;
+ $('totalRead').textContent=books.reduce((n,b)=>n+(Number(b.read)||0),0).toLocaleString();
+ $('books').innerHTML=books.length?books.map(b=>{const p=Math.min(100,100*b.read/b.total),left=Math.max(0,b.total-b.read),days=Math.ceil(left/b.target);return `<button class="book ${b.id===selectedId?'selected':''}" data-id="${b.id}"><div class="booktop"><span class="bookname">${escapeHTML(b.name)}</span><span class="tag ${left===0?'done':''}">${left===0?'Completed':'Reading'}</span></div><div class="progressline" style="margin-top:10px"><span>${b.read.toLocaleString()} / ${b.total.toLocaleString()} pages</span><span>${p.toFixed(1)}%</span></div><div class="bar"><div class="fill" style="width:${p}%"></div></div><div class="muted">${left.toLocaleString()} pages remaining · ${days} days at current target</div></button>`}).join(''):'<div class="empty">No books yet. Add your first book below.</div>';
+ document.querySelectorAll('.book').forEach(el=>el.addEventListener('click',()=>selectBook(el.dataset.id)));
+ const b=books.find(x=>x.id===selectedId);
+ $('selectedName').textContent=b?b.name:'Select a book';
+ $('currentTotal').textContent=b?`Current total: ${b.read.toLocaleString()} pages`:'';
+ $('editTarget').value=b?b.target:'';
+ $('updatePanel').classList.toggle('hidden',!b);
+ $('deleteBook').disabled=!b;$('saveTarget').disabled=!b;
+}
+function selectBook(id){selectedId=id;render();$('pagesToday').value=''}
+async function refresh(){books=await allBooks();books.sort((a,b)=>a.created-b.created);if(!books.some(b=>b.id===selectedId))selectedId=books[0]?.id||null;render()}
+$('addPages').onclick=async()=>{const b=books.find(x=>x.id===selectedId),n=Number($('pagesToday').value);if(!b||!Number.isInteger(n)||n<1)return toast('Enter a valid number of pages');b.read=Math.min(b.total,b.read+n);b.sessions=b.sessions||[];b.sessions.push({date:new Date().toISOString(),pages:n});await saveBook(b);$('pagesToday').value='';await refresh();toast('Reading progress saved')};
+$('addBook').onclick=async()=>{const name=$('bookName').value.trim(),total=Number($('bookTotal').value),target=Number($('bookTarget').value);if(!name||!Number.isInteger(total)||total<1||!Number.isInteger(target)||target<1)return toast('Enter a title and valid page numbers');const b={id:crypto.randomUUID(),name,total,read:0,target,created:Date.now(),sessions:[]};await saveBook(b);selectedId=b.id;$('bookName').value='';await refresh();toast('Book added')};
+$('saveTarget').onclick=async()=>{const b=books.find(x=>x.id===selectedId),n=Number($('editTarget').value);if(!b||!Number.isInteger(n)||n<1)return toast('Enter a valid daily target');b.target=n;await saveBook(b);await refresh();toast('Daily target updated')};
+$('deleteBook').onclick=async()=>{const b=books.find(x=>x.id===selectedId);if(!b)return;if(!confirm(`Delete "${b.name}" and its reading history?`))return;await removeBook(b.id);selectedId=null;await refresh();toast('Book deleted')};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'IlmTrack',version:1,books},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ilmtrack-backup.json';a.click();URL.revokeObjectURL(url);toast('Backup exported')};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.books))throw Error();for(const b of data.books){if(b.id&&b.name&&Number(b.total)>0)await saveBook(b)}await refresh();toast('Backup imported')}catch{toast('This backup file is not valid')}e.target.value=''};
+(async()=>{try{db=await openDB();await refresh();if(!books.length){const b={id:crypto.randomUUID(),name:'Sahih al-Bukhari',total:5109,read:0,target:25,created:Date.now(),sessions:[]};await saveBook(b);selectedId=b.id;await refresh()}}catch(e){toast('Storage is unavailable in this browser')}})();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>

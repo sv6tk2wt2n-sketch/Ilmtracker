@@ -1,0 +1,10 @@
+{
+  "name": "IlmTrack - My Reading Library",
+  "short_name": "IlmTrack",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101713",
+  "theme_color": "#101713",
+  "description": "Offline personal book and reading tracker",
+  "icons": []
+}
